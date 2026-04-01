@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Generador de prompts para contenido de video de Ballesta Kids">
+  <title>Ballesta Kids · Generador de Prompts</title>
+
+  <!-- Fuentes de Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+
+  <!--
+    Los estilos están en un archivo separado (styles.css).
+    Esto hace que sea más fácil encontrar y modificar estilos
+    sin tener que buscar entre el HTML y el JavaScript.
+  -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ====================================================================
+       HEADER — Logo, título y stepper (indicador de pasos)
+       ==================================================================== -->
+  <header>
+    <div class="brand-tag">Ballesta Kids · Sistema de Contenido</div>
+    <h1>Generador de<br><em>Prompts</em></h1>
+    <p class="subtitle">Construye el prompt perfecto. Pégalo en Perplexity o ChatGPT.<br>Ellos investigan. Tú grabas.</p>
+
+    <!-- Stepper: muestra visualmente en qué paso está el usuario -->
+    <div class="stepper" role="navigation" aria-label="Progreso del formulario">
+      <div class="stepper-step active" id="stepper-1">
+        <div class="stepper-dot">1</div>
+        <span class="stepper-label">Tipo</span>
+      </div>
+      <div class="stepper-step" id="stepper-2">
+        <div class="stepper-dot">2</div>
+        <span class="stepper-label">Audiencia</span>
+      </div>
+      <div class="stepper-step" id="stepper-3">
+        <div class="stepper-dot">3</div>
+        <span class="stepper-label">Pilar</span>
+      </div>
+      <div class="stepper-step" id="stepper-4">
+        <div class="stepper-dot">4</div>
+        <span class="stepper-label">Duración</span>
+      </div>
+      <div class="stepper-step" id="stepper-5">
+        <div class="stepper-dot">✦</div>
+        <span class="stepper-label">Prompt</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ====================================================================
+       PASO 1 — Tipo de contenido (etapa del embudo)
+       ==================================================================== -->
+  <div class="panel active" id="panel-1" role="group" aria-label="Paso 1: Tipo de contenido">
+    <div class="panel-label">Paso 1 de 4</div>
+    <h2>¿Qué tipo de contenido?</h2>
+    <p class="hint">Define la etapa del embudo. Esto determina el objetivo del video.</p>
+
+    <div class="options-grid columns-2">
+
+      <div class="option-card" data-value="atencion" onclick="selectContentType(this)" role="button" tabindex="0" aria-label="Atención TOFU">
+        <div class="checkmark"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="option-icon">🎯</span>
+        <div class="option-name">Atención (TOFU)</div>
+        <div class="option-description">Parar el scroll. Nuevo público. Viralidad.</div>
+      </div>
+
+      <div class="option-card" data-value="conexion" onclick="selectContentType(this)" role="button" tabindex="0" aria-label="Conexión MOFU">
+        <div class="checkmark"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="option-icon">💛</span>
+        <div class="option-name">Conexión (MOFU)</div>
+        <div class="option-description">Identificación profunda. "Esto me representa."</div>
+      </div>
+
+      <div class="option-card" data-value="confianza" onclick="selectContentType(this)" role="button" tabindex="0" aria-label="Confianza MOFU">
+        <div class="checkmark"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="option-icon">🛡️</span>
+        <div class="option-name">Confianza (MOFU)</div>
+        <div class="option-description">Justificar la compra sin vender directo.</div>
+      </div>
+
+      <div class="option-card" data-value="conversion" onclick="selectContentType(this)" role="button" tabindex="0" aria-label="Conversión BOFU">
+        <div class="checkmark"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="option-icon">🛒</span>
+        <div class="option-name">Conversión (BOFU)</div>
+        <div class="option-description">Cerrar decisión de compra con CTA.</div>
+      </div>
+
+      <div class="option-card" data-value="fidelizacion" onclick="selectContentType(this)" role="button" tabindex="0" aria-label="Fidelización">
+        <div class="checkmark"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="option-icon">🌱</span>
+        <div class="option-name">Fidelización</div>
+        <div class="option-description">Comunidad e identidad de marca.</div>
+      </div>
+
+      <div class="option-card" data-value="recompra" onclick="selectContentType(this)" role="button" tabindex="0" aria-label="Recompra">
+        <div class="checkmark"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="option-icon">🔄</span>
+        <div class="option-name">Recompra</div>
+        <div class="option-description">Para clientes que ya compraron.</div>
+      </div>
+
+    </div>
+
+    <div class="navigation">
+      <button class="button-next" id="next-step-1" onclick="goToStep(2)" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       PASO 2 — Audiencia objetivo
+       ==================================================================== -->
+  <div class="panel" id="panel-2" role="group" aria-label="Paso 2: Audiencia">
+    <div class="panel-label">Paso 2 de 4</div>
+    <h2>¿A quién le hablamos?</h2>
+    <p class="hint">Define el punto de vista y el tono del video.</p>
+
+    <div class="tags">
+      <button class="tag" data-value="mama" onclick="selectAudience(this)">👩 Mamá</button>
+      <button class="tag" data-value="papa" onclick="selectAudience(this)">👨 Papá</button>
+      <button class="tag" data-value="padres" onclick="selectAudience(this)">👨‍👩‍👦 Ambos padres</button>
+      <button class="tag" data-value="mama_millennial" onclick="selectAudience(this)">📱 Mamá millennial</button>
+      <button class="tag" data-value="familia" onclick="selectAudience(this)">🏡 Familia entera</button>
+    </div>
+
+    <div class="navigation">
+      <button class="button-back" onclick="goToStep(1)">← Atrás</button>
+      <button class="button-next" id="next-step-2" onclick="goToStep(3)" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       PASO 3 — Pilar temático
+       ==================================================================== -->
+  <div class="panel" id="panel-3" role="group" aria-label="Paso 3: Pilar temático">
+    <div class="panel-label">Paso 3 de 4</div>
+    <h2>¿Cuál es el pilar del video?</h2>
+    <p class="hint">El pilar define de qué trata emocionalmente el contenido.</p>
+
+    <div class="pillar-grid">
+
+      <div class="pillar-card" data-value="humor" onclick="selectPillar(this)" role="button" tabindex="0" aria-label="Humor">
+        <div class="checkmark"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="pillar-icon">😂</span>
+        <div class="pillar-name">Humor</div>
+        <div class="pillar-description">Alta compartibilidad. Aligeran el día.</div>
+      </div>
+
+      <div class="pillar-card" data-value="empatia" onclick="selectPillar(this)" role="button" tabindex="0" aria-label="Empatía">
+        <div class="checkmark"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="pillar-icon">🤝</span>
+        <div class="pillar-name">Empatía</div>
+        <div class="pillar-description">Valida el caos diario de criar.</div>
+      </div>
+
+      <div class="pillar-card" data-value="educativo" onclick="selectPillar(this)" role="button" tabindex="0" aria-label="Educativo">
+        <div class="checkmark"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="pillar-icon">📚</span>
+        <div class="pillar-name">Educativo</div>
+        <div class="pillar-description">Crianza consciente, tips reales.</div>
+      </div>
+
+      <div class="pillar-card" data-value="motivacional" onclick="selectPillar(this)" role="button" tabindex="0" aria-label="Motivacional">
+        <div class="checkmark"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="pillar-icon">🌟</span>
+        <div class="pillar-name">Motivacional</div>
+        <div class="pillar-description">Inspira. Refuerza que están haciendo bien.</div>
+      </div>
+
+      <div class="pillar-card" data-value="nostalgia" onclick="selectPillar(this)" role="button" tabindex="0" aria-label="Nostalgia">
+        <div class="checkmark"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="pillar-icon">🕰️</span>
+        <div class="pillar-name">Nostalgia</div>
+        <div class="pillar-description">Conecta con la infancia de los papás millennials.</div>
+      </div>
+
+      <div class="pillar-card" data-value="dolor" onclick="selectPillar(this)" role="button" tabindex="0" aria-label="Punto de dolor">
+        <div class="checkmark"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="pillar-icon">💭</span>
+        <div class="pillar-name">Punto de dolor</div>
+        <div class="pillar-description">Nombra el problema. Ilumina la solución.</div>
+      </div>
+
+    </div>
+
+    <div class="navigation">
+      <button class="button-back" onclick="goToStep(2)">← Atrás</button>
+      <button class="button-next" id="next-step-3" onclick="goToStep(4)" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       PASO 4 — Duración del video
+       ==================================================================== -->
+  <div class="panel" id="panel-4" role="group" aria-label="Paso 4: Duración">
+    <div class="panel-label">Paso 4 de 4</div>
+    <h2>¿Cuánto dura el video?</h2>
+    <p class="hint">La duración define el formato y qué tan compartible es el contenido.</p>
+
+    <div class="duration-row">
+      <div class="duration-button" data-value="7-15 segundos" onclick="selectDuration(this)" role="button" tabindex="0">
+        <span class="duration-seconds">7–15s</span>
+        <span class="duration-label">Viral puro</span>
+      </div>
+      <div class="duration-button" data-value="15-30 segundos" onclick="selectDuration(this)" role="button" tabindex="0">
+        <span class="duration-seconds">15–30s</span>
+        <span class="duration-label">Producto real</span>
+      </div>
+      <div class="duration-button" data-value="30-45 segundos" onclick="selectDuration(this)" role="button" tabindex="0">
+        <span class="duration-seconds">30–45s</span>
+        <span class="duration-label">Conexión</span>
+      </div>
+      <div class="duration-button" data-value="45 segundos a 1 minuto" onclick="selectDuration(this)" role="button" tabindex="0">
+        <span class="duration-seconds">+45s</span>
+        <span class="duration-label">Storytelling</span>
+      </div>
+    </div>
+
+    <div class="duration-advice" id="duration-advice">Selecciona una duración para ver la recomendación</div>
+
+    <div class="navigation">
+      <button class="button-back" onclick="goToStep(3)">← Atrás</button>
+      <button class="button-next" id="next-step-4" onclick="buildPrompt()" disabled>✦ Generar prompt →</button>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       RESULTADO — Muestra el prompt generado
+       ==================================================================== -->
+  <div id="result" class="result">
+    <div class="result-badge">✦ Prompt listo para copiar</div>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-meta" id="result-meta"></div>
+
+    <p style="font-size:.78rem; color:rgba(255,255,255,.5); margin-bottom:.75rem; font-weight:300;">
+      Copia este prompt y pégalo en Perplexity, ChatGPT o cualquier IA con búsqueda web activada:
+    </p>
+
+    <div class="prompt-box">
+      <div class="prompt-label">
+        <span>📋</span> Prompt completo
+      </div>
+      <button class="copy-button" id="copy-button" onclick="copyPrompt()">
+        <span>📋</span> <span id="copy-text">Copiar</span>
+      </button>
+      <div class="prompt-text" id="prompt-text"></div>
+    </div>
+
+    <div class="separator"></div>
+
+    <p style="font-size:.72rem; color:rgba(255,255,255,.45); margin-bottom:.6rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;">¿Dónde pegarlo?</p>
+    <div class="where-to-use">
+      <div class="where-item">
+        <span class="where-icon">🔍</span>
+        <div class="where-name">Perplexity</div>
+        <div class="where-tip">Mejor para tendencias en tiempo real</div>
+      </div>
+      <div class="where-item">
+        <span class="where-icon">💬</span>
+        <div class="where-name">ChatGPT</div>
+        <div class="where-tip">Con búsqueda web activada</div>
+      </div>
+      <div class="where-item">
+        <span class="where-icon">🌐</span>
+        <div class="where-name">Claude</div>
+        <div class="where-tip">Con web search en modo Pro</div>
+      </div>
+    </div>
+
+    <button class="button-regenerate" onclick="buildPrompt()">↻ Regenerar con las mismas opciones</button>
+    <button class="button-restart" onclick="restart()">Empezar de nuevo con otras opciones</button>
+  </div>
+
+</div>
+
+<!--
+  El JavaScript está en un archivo separado (script.js).
+  Lo cargamos al final del body para que el HTML ya exista
+  cuando el script intente acceder a los elementos.
+-->
+<script src="script.js"></script>
+</body>
+</html>
