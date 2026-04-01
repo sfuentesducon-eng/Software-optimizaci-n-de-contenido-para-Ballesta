@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ballesta Kids · Generador de Prompts</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sand: #F5EFE0;
+    --cream: #FAF6ED;
+    --brown: #3D2B1F;
+    --terra: #C4622D;
+    --moss: #4A6741;
+    --sky: #5B8FA8;
+    --gold: #D4A843;
+    --lt: #FAE8DF;
+    --ls: #E0EEF4;
+    --lm: #E8F0E6;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--brown);
+    min-height: 100vh;
+  }
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='20' cy='20' r='1.5' fill='%23C4622D' fill-opacity='0.05'/%3E%3C/svg%3E");
+    pointer-events:none; z-index:0;
+  }
+  .wrap { position:relative; z-index:1; max-width:680px; margin:0 auto; padding:2rem 1.25rem 5rem; }
+
+  /* HEADER */
+  header { text-align:center; padding:2rem 0 1.5rem; }
+  .brand-tag {
+    display:inline-block;
+    font-family:'Syne',sans-serif; font-weight:800; font-size:0.65rem;
+    letter-spacing:0.2em; text-transform:uppercase;
+    color:var(--terra); background:var(--lt);
+    border:1px solid rgba(196,98,45,0.2); border-radius:2rem;
+    padding:0.3rem 0.9rem; margin-bottom:1rem;
+  }
+  h1 { font-family:'Syne',sans-serif; font-weight:800; font-size:clamp(1.8rem,4.5vw,2.5rem); line-height:1.1; margin-bottom:0.5rem; }
+  h1 em { font-style:normal; color:var(--terra); }
+  .sub { font-size:0.88rem; color:rgba(61,43,31,0.5); font-style:italic; font-weight:300; }
+
+  /* STEPPER */
+  .stepper { display:flex; align-items:center; margin:2rem 0 0; padding:0 0.5rem; }
+  .stp { flex:1; display:flex; flex-direction:column; align-items:center; position:relative; }
+  .stp::after { content:''; position:absolute; top:14px; left:50%; width:100%; height:2px; background:rgba(61,43,31,0.1); transition:background .3s; }
+  .stp:last-child::after { display:none; }
+  .stp.done::after { background:var(--terra); }
+  .dot {
+    width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-family:'Syne',sans-serif; font-weight:700; font-size:0.7rem;
+    background:rgba(61,43,31,0.09); color:rgba(61,43,31,0.35);
+    transition:all .3s; z-index:1; position:relative;
+  }
+  .stp.active .dot { background:var(--terra); color:white; box-shadow:0 0 0 4px rgba(196,98,45,0.12); }
+  .stp.done .dot { background:var(--moss); color:white; }
+  .slbl { font-size:0.55rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:rgba(61,43,31,0.35); margin-top:.3rem; transition:color .3s; }
+  .stp.active .slbl { color:var(--terra); }
+  .stp.done .slbl { color:var(--moss); }
+
+  /* PANEL */
+  .panel { background:white; border-radius:1.25rem; padding:1.75rem; margin-top:1.5rem; border:1px solid rgba(61,43,31,0.07); box-shadow:0 3px 20px rgba(61,43,31,0.05); display:none; animation:up .3s ease; }
+  .panel.active { display:block; }
+  @keyframes up { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  .plbl { font-size:0.6rem; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:var(--terra); margin-bottom:.4rem; }
+  .panel h2 { font-family:'Syne',sans-serif; font-size:1.15rem; font-weight:700; margin-bottom:.35rem; }
+  .hint { font-size:0.82rem; color:rgba(61,43,31,0.5); font-weight:300; line-height:1.5; margin-bottom:1.25rem; }
+
+  /* OPTION GRIDS */
+  .ogrid { display:grid; gap:.6rem; }
+  .ogrid.c2 { grid-template-columns:1fr 1fr; }
+  .ogrid.c3 { grid-template-columns:1fr 1fr 1fr; }
+  @media(max-width:420px){ .ogrid.c3 { grid-template-columns:1fr 1fr; } }
+
+  .ocard {
+    background:var(--sand); border:2px solid transparent;
+    border-radius:.9rem; padding:.9rem; cursor:pointer; transition:all .2s; position:relative; overflow:hidden;
+  }
+  .ocard::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,.35),transparent); pointer-events:none; }
+  .ocard:hover { border-color:rgba(196,98,45,.25); transform:translateY(-2px); box-shadow:0 5px 16px rgba(196,98,45,.08); }
+  .ocard.sel { border-color:var(--terra); background:var(--lt); }
+  .ocard.sel .ck { display:flex; }
+  .ck { display:none; position:absolute; top:.5rem; right:.5rem; width:18px; height:18px; background:var(--terra); border-radius:50%; align-items:center; justify-content:center; }
+  .ck svg { width:9px; stroke:white; }
+  .oico { font-size:1.5rem; margin-bottom:.4rem; display:block; }
+  .oname { font-family:'Syne',sans-serif; font-weight:700; font-size:.8rem; margin-bottom:.2rem; }
+  .odesc { font-size:.7rem; color:rgba(61,43,31,.5); line-height:1.35; }
+
+  /* TAGS */
+  .tags { display:flex; flex-wrap:wrap; gap:.5rem; }
+  .tag { padding:.45rem .9rem; border-radius:2rem; border:2px solid rgba(61,43,31,.1); background:white; cursor:pointer; font-size:.82rem; font-weight:500; transition:all .2s; }
+  .tag:hover { border-color:var(--sky); }
+  .tag.sel { background:var(--sky); border-color:var(--sky); color:white; }
+
+  /* PILLAR */
+  .pgrid { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+  .pcard { background:var(--sand); border:2px solid transparent; border-radius:.9rem; padding:.8rem; cursor:pointer; transition:all .2s; position:relative; }
+  .pcard:hover { border-color:rgba(91,143,168,.35); }
+  .pcard.sel { border-color:var(--sky); background:var(--ls); }
+  .pcard.sel .ck { display:flex; background:var(--sky); }
+  .pico { font-size:1.2rem; display:block; margin-bottom:.25rem; }
+  .pname { font-family:'Syne',sans-serif; font-weight:700; font-size:.78rem; margin-bottom:.15rem; }
+  .pdesc { font-size:.68rem; color:rgba(61,43,31,.48); line-height:1.3; }
+
+  /* DURATION */
+  .drow { display:flex; gap:.5rem; flex-wrap:wrap; }
+  .dbtn { flex:1; min-width:75px; padding:.75rem .4rem; border-radius:.8rem; border:2px solid rgba(61,43,31,.1); background:var(--sand); cursor:pointer; text-align:center; transition:all .2s; }
+  .dbtn:hover { border-color:var(--gold); }
+  .dbtn.sel { background:var(--gold); border-color:var(--gold); }
+  .dsec { font-family:'Syne',sans-serif; font-weight:800; font-size:1rem; display:block; }
+  .dlbl { font-size:.6rem; opacity:.6; text-transform:uppercase; letter-spacing:.04em; }
+  .dadvice { margin-top:1rem; padding:.8rem 1rem; background:var(--sand); border-radius:.75rem; font-size:.78rem; color:rgba(61,43,31,.6); font-style:italic; min-height:40px; }
+
+  /* NAV */
+  .nav { display:flex; gap:.6rem; margin-top:1.4rem; }
+  .bback { padding:.65rem 1.1rem; border-radius:.7rem; border:2px solid rgba(61,43,31,.1); background:transparent; color:rgba(61,43,31,.5); font-size:.82rem; cursor:pointer; transition:all .2s; font-family:'DM Sans',sans-serif; }
+  .bback:hover { border-color:var(--brown); color:var(--brown); }
+  .bnext { flex:1; padding:.8rem 1.2rem; border-radius:.7rem; border:none; background:var(--terra); color:white; font-family:'Syne',sans-serif; font-weight:700; font-size:.88rem; cursor:pointer; transition:all .2s; letter-spacing:.03em; }
+  .bnext:hover { background:#a84f22; box-shadow:0 4px 14px rgba(196,98,45,.28); transform:translateY(-1px); }
+  .bnext:disabled { background:rgba(61,43,31,.13); color:rgba(61,43,31,.28); cursor:not-allowed; transform:none; box-shadow:none; }
+
+  /* RESULT */
+  #result { background:var(--brown); border-radius:1.25rem; padding:1.75rem; margin-top:1.5rem; display:none; animation:up .35s ease; }
+  .rbadge { display:inline-flex; align-items:center; gap:.4rem; background:var(--terra); color:white; padding:.3rem .85rem; border-radius:2rem; font-size:.65rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; margin-bottom:1.1rem; }
+  .rtitle { font-family:'Syne',sans-serif; font-size:1.2rem; font-weight:800; color:white; margin-bottom:1rem; line-height:1.3; }
+  .rmeta { display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:1.3rem; }
+  .chip { padding:.25rem .7rem; border-radius:2rem; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.12); font-size:.7rem; color:rgba(255,255,255,.75); }
+
+  /* PROMPT BOX */
+  .prompt-box {
+    background:rgba(0,0,0,.25);
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:1rem;
+    padding:1.25rem;
+    position:relative;
+    margin-bottom:1rem;
+  }
+  .prompt-label { font-size:.6rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); margin-bottom:.75rem; display:flex; align-items:center; gap:.4rem; }
+  .prompt-text {
+    font-family:'DM Sans',sans-serif; font-size:.82rem; line-height:1.7;
+    color:rgba(255,255,255,.82); white-space:pre-wrap; word-break:break-word;
+    max-height:320px; overflow-y:auto;
+    scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.15) transparent;
+  }
+  .copy-btn {
+    position:absolute; top:.75rem; right:.75rem;
+    padding:.4rem .85rem; border-radius:.5rem;
+    border:1px solid rgba(255,255,255,.2);
+    background:rgba(255,255,255,.08);
+    color:rgba(255,255,255,.7); font-size:.72rem; font-weight:600;
+    cursor:pointer; transition:all .2s; font-family:'DM Sans',sans-serif;
+    display:flex; align-items:center; gap:.3rem;
+  }
+  .copy-btn:hover { background:rgba(255,255,255,.16); color:white; }
+  .copy-btn.copied { background:var(--moss); border-color:var(--moss); color:white; }
+
+  /* WHERE TO USE */
+  .where { display:grid; grid-template-columns:1fr 1fr 1fr; gap:.5rem; margin-bottom:1rem; }
+  .where-item { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); border-radius:.75rem; padding:.75rem .6rem; text-align:center; }
+  .where-icon { font-size:1.3rem; display:block; margin-bottom:.3rem; }
+  .where-name { font-family:'Syne',sans-serif; font-weight:700; font-size:.72rem; color:white; margin-bottom:.15rem; }
+  .where-tip { font-size:.62rem; color:rgba(255,255,255,.45); line-height:1.3; }
+
+  .brestart { width:100%; margin-top:.5rem; padding:.75rem; border-radius:.75rem; border:none; background:rgba(255,255,255,.07); color:rgba(255,255,255,.4); font-family:'DM Sans',sans-serif; font-size:.78rem; cursor:pointer; transition:all .2s; }
+  .brestart:hover { background:rgba(255,255,255,.12); color:rgba(255,255,255,.7); }
+
+  .bgenerate { width:100%; margin-top:.75rem; padding:.85rem; border-radius:.8rem; border:2px solid rgba(255,255,255,.15); background:transparent; color:white; font-family:'Syne',sans-serif; font-weight:700; font-size:.85rem; cursor:pointer; transition:all .2s; }
+  .bgenerate:hover { background:rgba(255,255,255,.08); }
+
+  .separator { height:1px; background:rgba(255,255,255,.08); margin:1rem 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand-tag">Ballesta Kids · Sistema de Contenido</div>
+    <h1>Generador de<br><em>Prompts</em></h1>
+    <p class="sub">Construye el prompt perfecto. Pégalo en Perplexity o ChatGPT.<br>Ellos investigan. Tú grabas.</p>
+
+    <div class="stepper">
+      <div class="stp active" id="stp1"><div class="dot">1</div><span class="slbl">Tipo</span></div>
+      <div class="stp" id="stp2"><div class="dot">2</div><span class="slbl">Audiencia</span></div>
+      <div class="stp" id="stp3"><div class="dot">3</div><span class="slbl">Pilar</span></div>
+      <div class="stp" id="stp4"><div class="dot">4</div><span class="slbl">Duración</span></div>
+      <div class="stp" id="stp5"><div class="dot">✦</div><span class="slbl">Prompt</span></div>
+    </div>
+  </header>
+
+  <!-- STEP 1 -->
+  <div class="panel active" id="p1">
+    <div class="plbl">Paso 1 de 4</div>
+    <h2>¿Qué tipo de contenido?</h2>
+    <p class="hint">Define la etapa del embudo. Esto determina el objetivo del video.</p>
+    <div class="ogrid c2">
+      <div class="ocard" data-v="atencion" onclick="pick(this,1)">
+        <div class="ck"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="oico">🎯</span><div class="oname">Atención (TOFU)</div>
+        <div class="odesc">Parar el scroll. Nuevo público. Viralidad.</div>
+      </div>
+      <div class="ocard" data-v="conexion" onclick="pick(this,1)">
+        <div class="ck"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="oico">💛</span><div class="oname">Conexión (MOFU)</div>
+        <div class="odesc">Identificación profunda. "Esto me representa."</div>
+      </div>
+      <div class="ocard" data-v="confianza" onclick="pick(this,1)">
+        <div class="ck"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="oico">🛡️</span><div class="oname">Confianza (MOFU)</div>
+        <div class="odesc">Justificar la compra sin vender directo.</div>
+      </div>
+      <div class="ocard" data-v="conversion" onclick="pick(this,1)">
+        <div class="ck"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="oico">🛒</span><div class="oname">Conversión (BOFU)</div>
+        <div class="odesc">Cerrar decisión de compra con CTA.</div>
+      </div>
+      <div class="ocard" data-v="fidelizacion" onclick="pick(this,1)">
+        <div class="ck"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="oico">🌱</span><div class="oname">Fidelización</div>
+        <div class="odesc">Comunidad e identidad de marca.</div>
+      </div>
+      <div class="ocard" data-v="recompra" onclick="pick(this,1)">
+        <div class="ck"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="oico">🔄</span><div class="oname">Recompra</div>
+        <div class="odesc">Para clientes que ya compraron.</div>
+      </div>
+    </div>
+    <div class="nav"><button class="bnext" id="n1" onclick="go(2)" disabled>Siguiente →</button></div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="panel" id="p2">
+    <div class="plbl">Paso 2 de 4</div>
+    <h2>¿A quién le hablamos?</h2>
+    <p class="hint">Define el punto de vista y el tono del video.</p>
+    <div class="tags">
+      <button class="tag" data-v="mama" onclick="ptag(this,2)">👩 Mamá</button>
+      <button class="tag" data-v="papa" onclick="ptag(this,2)">👨 Papá</button>
+      <button class="tag" data-v="padres" onclick="ptag(this,2)">👨‍👩‍👦 Ambos padres</button>
+      <button class="tag" data-v="mama_millennial" onclick="ptag(this,2)">📱 Mamá millennial</button>
+      <button class="tag" data-v="familia" onclick="ptag(this,2)">🏡 Familia entera</button>
+    </div>
+    <div class="nav">
+      <button class="bback" onclick="go(1)">← Atrás</button>
+      <button class="bnext" id="n2" onclick="go(3)" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="panel" id="p3">
+    <div class="plbl">Paso 3 de 4</div>
+    <h2>¿Cuál es el pilar del video?</h2>
+    <p class="hint">El pilar define de qué trata emocionalmente el contenido.</p>
+    <div class="pgrid">
+      <div class="pcard" data-v="humor" onclick="ppillar(this,3)">
+        <div class="ck"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="pico">😂</span><div class="pname">Humor</div>
+        <div class="pdesc">Alta compartibilidad. Aligeran el día.</div>
+      </div>
+      <div class="pcard" data-v="empatia" onclick="ppillar(this,3)">
+        <div class="ck"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="pico">🤝</span><div class="pname">Empatía</div>
+        <div class="pdesc">Valida el caos diario de criar.</div>
+      </div>
+      <div class="pcard" data-v="educativo" onclick="ppillar(this,3)">
+        <div class="ck"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="pico">📚</span><div class="pname">Educativo</div>
+        <div class="pdesc">Crianza consciente, tips reales.</div>
+      </div>
+      <div class="pcard" data-v="motivacional" onclick="ppillar(this,3)">
+        <div class="ck"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="pico">🌟</span><div class="pname">Motivacional</div>
+        <div class="pdesc">Inspira. Refuerza que están haciendo bien.</div>
+      </div>
+      <div class="pcard" data-v="nostalgia" onclick="ppillar(this,3)">
+        <div class="ck"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="pico">🕰️</span><div class="pname">Nostalgia</div>
+        <div class="pdesc">Conecta con la infancia de los papás millennials.</div>
+      </div>
+      <div class="pcard" data-v="dolor" onclick="ppillar(this,3)">
+        <div class="ck"><svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="2,6 5,9 10,3"/></svg></div>
+        <span class="pico">💭</span><div class="pname">Punto de dolor</div>
+        <div class="pdesc">Nombra el problema. Ilumina la solución.</div>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="bback" onclick="go(2)">← Atrás</button>
+      <button class="bnext" id="n3" onclick="go(4)" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="panel" id="p4">
+    <div class="plbl">Paso 4 de 4</div>
+    <h2>¿Cuánto dura el video?</h2>
+    <p class="hint">La duración define el formato y qué tan compartible es el contenido.</p>
+    <div class="drow">
+      <div class="dbtn" data-v="7-15 segundos" onclick="pdur(this)"><span class="dsec">7–15s</span><span class="dlbl">Viral puro</span></div>
+      <div class="dbtn" data-v="15-30 segundos" onclick="pdur(this)"><span class="dsec">15–30s</span><span class="dlbl">Producto real</span></div>
+      <div class="dbtn" data-v="30-45 segundos" onclick="pdur(this)"><span class="dsec">30–45s</span><span class="dlbl">Conexión</span></div>
+      <div class="dbtn" data-v="45 segundos a 1 minuto" onclick="pdur(this)"><span class="dsec">+45s</span><span class="dlbl">Storytelling</span></div>
+    </div>
+    <div class="dadvice" id="dadvice">Selecciona una duración para ver la recomendación</div>
+    <div class="nav">
+      <button class="bback" onclick="go(3)">← Atrás</button>
+      <button class="bnext" id="n4" onclick="buildPrompt()" disabled>✦ Generar prompt →</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result">
+    <div class="rbadge">✦ Prompt listo para copiar</div>
+    <div class="rtitle" id="rtitle"></div>
+    <div class="rmeta" id="rmeta"></div>
+
+    <p style="font-size:.78rem; color:rgba(255,255,255,.5); margin-bottom:.75rem; font-weight:300;">
+      Copia este prompt y pégalo en Perplexity, ChatGPT o cualquier IA con búsqueda web activada:
+    </p>
+
+    <div class="prompt-box">
+      <div class="prompt-label">
+        <span>📋</span> Prompt completo
+      </div>
+      <button class="copy-btn" id="copybtn" onclick="copyPrompt()">
+        <span>📋</span> <span id="copytxt">Copiar</span>
+      </button>
+      <div class="prompt-text" id="prompttext"></div>
+    </div>
+
+    <div class="separator"></div>
+
+    <p style="font-size:.72rem; color:rgba(255,255,255,.45); margin-bottom:.6rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;">¿Dónde pegarlo?</p>
+    <div class="where">
+      <div class="where-item">
+        <span class="where-icon">🔍</span>
+        <div class="where-name">Perplexity</div>
+        <div class="where-tip">Mejor para tendencias en tiempo real</div>
+      </div>
+      <div class="where-item">
+        <span class="where-icon">💬</span>
+        <div class="where-name">ChatGPT</div>
+        <div class="where-tip">Con búsqueda web activada</div>
+      </div>
+      <div class="where-item">
+        <span class="where-icon">🌐</span>
+        <div class="where-name">Claude</div>
+        <div class="where-tip">Con web search en modo Pro</div>
+      </div>
+    </div>
+
+    <button class="bgenerate" onclick="buildPrompt()">↻ Regenerar con las mismas opciones</button>
+    <button class="brestart" onclick="restart()">Empezar de nuevo con otras opciones</button>
+  </div>
+
+</div>
+
+<script>
+const S = { tipo:null, audiencia:null, pilar:null, dur:null };
+
+const DA = {
+  '7-15 segundos':'⚡ Hooks virales, humor, POV. El scroll se para en el primer frame o no se para. Máxima compartibilidad.',
+  '15-30 segundos':'🛍️ Mostrar producto en uso real. Tiempo para prueba + resultado visible.',
+  '30-45 segundos':'💛 Conexión emocional. Pace lento, música cálida, texto como ancla narrativa.',
+  '45 segundos a 1 minuto':'🎬 Storytelling completo. Intro + nudo + cierre. Solo si la historia lo merece.'
+};
+
+const LABELS = {
+  tipo:{ atencion:'🎯 Atención TOFU', conexion:'💛 Conexión MOFU', confianza:'🛡️ Confianza MOFU', conversion:'🛒 Conversión BOFU', fidelizacion:'🌱 Fidelización', recompra:'🔄 Recompra' },
+  audiencia:{ mama:'👩 Mamá', papa:'👨 Papá', padres:'👨‍👩‍👦 Ambos padres', mama_millennial:'📱 Mamá millennial', familia:'🏡 Familia' },
+  pilar:{ humor:'😂 Humor', empatia:'🤝 Empatía', educativo:'📚 Educativo', motivacional:'🌟 Motivacional', nostalgia:'🕰️ Nostalgia', dolor:'💭 Punto de dolor' }
+};
+
+function pick(el, step) {
+  el.closest('.ogrid').querySelectorAll('.ocard').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel'); S.tipo = el.dataset.v;
+  document.getElementById('n'+step).disabled = false;
+}
+function ptag(el, step) {
+  el.closest('.tags').querySelectorAll('.tag').forEach(b => b.classList.remove('sel'));
+  el.classList.add('sel'); S.audiencia = el.dataset.v;
+  document.getElementById('n'+step).disabled = false;
+}
+function ppillar(el, step) {
+  el.closest('.pgrid').querySelectorAll('.pcard').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel'); S.pilar = el.dataset.v;
+  document.getElementById('n'+step).disabled = false;
+}
+function pdur(el) {
+  document.querySelectorAll('.dbtn').forEach(b => b.classList.remove('sel'));
+  el.classList.add('sel'); S.dur = el.dataset.v;
+  document.getElementById('dadvice').textContent = DA[el.dataset.v];
+  document.getElementById('n4').disabled = false;
+}
+
+function go(step) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('p'+step)?.classList.add('active');
+  document.querySelectorAll('.stp').forEach((s,i) => {
+    s.classList.remove('active','done');
+    if (i+1 < step) s.classList.add('done');
+    if (i+1 === step) s.classList.add('active');
+  });
+  document.getElementById('result').style.display = 'none';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function buildPrompt() {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.stp').forEach((s,i) => {
+    s.classList.remove('active','done');
+    if (i < 4) s.classList.add('done');
+    if (i === 4) s.classList.add('active');
+  });
+
+  const r = document.getElementById('result');
+  r.style.display = 'block';
+
+  // META CHIPS
+  document.getElementById('rtitle').textContent = `${LABELS.tipo[S.tipo]} · ${LABELS.pilar[S.pilar]} · ${LABELS.audiencia[S.audiencia]}`;
+  document.getElementById('rmeta').innerHTML = `
+    <span class="chip">${LABELS.tipo[S.tipo]}</span>
+    <span class="chip">${LABELS.audiencia[S.audiencia]}</span>
+    <span class="chip">${LABELS.pilar[S.pilar]}</span>
+    <span class="chip">⏱ ${S.dur}</span>
+  `;
+
+  // BUILD THE PROMPT
+  const prompt = generarPrompt();
+  document.getElementById('prompttext').textContent = prompt;
+  document.getElementById('copytxt').textContent = 'Copiar';
+  document.getElementById('copybtn').classList.remove('copied');
+
+  window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'});
+}
+
+function generarPrompt() {
+  const tipoDesc = {
+    atencion: 'de ATENCIÓN (TOFU): su objetivo es parar el scroll y atraer nuevo público, no vender. Debe ser viral, directo, con hook en los primeros 2 segundos.',
+    conexion: 'de CONEXIÓN (MOFU): su objetivo es generar identificación profunda. El espectador debe pensar "esto me representa". No es sobre el producto, es sobre la crianza.',
+    confianza: 'de CONFIANZA (MOFU): su objetivo es justificar la compra sin vender directamente. Mostrar resistencia real, uso real, resultados reales del producto.',
+    conversion: 'de CONVERSIÓN (BOFU): su objetivo es cerrar la decisión de compra. Necesita CTA claro, puede mencionar precio o stock. Directo pero humano.',
+    fidelizacion: 'de FIDELIZACIÓN (comunidad): su objetivo es construir identidad de marca. La audiencia ya conoce Ballesta. Queremos que se sientan parte.',
+    recompra: 'de RECOMPRA (retención): va dirigido a clientes que ya compraron. Objetivo: que vuelvan. Puede incluir nuevas colecciones o temporadas.'
+  };
+
+  const audienciaDesc = {
+    mama: 'Mamás entre 25 y 38 años, activas en redes, que buscan criar con intención. Valoran lo natural, se identifican con el caos cotidiano y buscan soluciones prácticas.',
+    papa: 'Papás entre 28 y 40 años, involucrados en la crianza activa. Aprecian la funcionalidad y la durabilidad más que la estética.',
+    padres: 'Ambos padres por igual. Contenido inclusivo que no asuma rol de género en la crianza.',
+    mama_millennial: 'Mamás millennials (30-40 años) que crecieron sin smartphones. Sienten nostalgia por su propia infancia y quieren replicarla para sus hijos. Muy activas en TikTok e Instagram.',
+    familia: 'La familia como unidad. Contenido que muestra momentos reales compartidos, puede incluir niños, mamá y papá.'
+  };
+
+  const pilarDesc = {
+    humor: 'HUMOR: El video debe generar risa o una sonrisa. Alta compartibilidad. Formato POV, "nadie: / mi hijo:", situación cotidiana exagerada. El humor viene de la identificación, no del ridículo.',
+    empatia: 'EMPATÍA: El video dice "te entiendo". Valida el caos diario de criar. No es perfecto ni aspiracional. Es real, cálido, cercano.',
+    educativo: 'EDUCATIVO: Comparte información útil sobre crianza consciente, desarrollo infantil, o beneficios reales de reducir tiempo de pantalla. Tono informativo pero accesible.',
+    motivacional: 'MOTIVACIONAL: Refuerza que los papás están haciendo las cosas bien. Inspira sin presionar. Tono cálido, positivo, que levanta el ánimo.',
+    nostalgia: 'NOSTALGIA: Activa recuerdos de la propia infancia de los papás millennials. Contrasta cómo jugaban ellos vs cómo juegan sus hijos ahora. Emocionalmente poderoso.',
+    dolor: 'PUNTO DE DOLOR: Nombra un problema real que viven los padres (ropa que se rompe, niños pegados a pantallas, caos en la mañana). No destruye: ilumina la solución de forma natural.'
+  };
+
+  const durDesc = {
+    '7-15 segundos': 'El video dura entre 7 y 15 segundos. CRÍTICO: el hook visual o verbal debe estar en el primer frame. Sin introducción. Sin logos al inicio. Sonido trending prioritario.',
+    '15-30 segundos': 'El video dura entre 15 y 30 segundos. Tiempo suficiente para mostrar problema + solución o producto en uso real. Alta calidad de imagen en los detalles.',
+    '30-45 segundos': 'El video dura entre 30 y 45 segundos. Pace lento, música emocional o silencio, texto en pantalla como ancla narrativa. Luz natural obligatoria.',
+    '45 segundos a 1 minuto': 'El video dura entre 45 segundos y 1 minuto. Estructura clara: intro (problema/hook) + desarrollo + cierre emocional o CTA. Solo si la historia lo justifica.'
+  };
+
+  return `Eres un estratega de contenido especializado en TikTok e Instagram Reels para marcas de estilo de vida familiar. 
+
+CONTEXTO DE LA MARCA:
+- Nombre: Ballesta Kids
+- Producto: Ropa resistente para niños que viven al aire libre, juegan en el parque, se ensucian, corren y no paran.
+- Posicionamiento: "La ropa para niños que viven de verdad"
+- Frase central: "Menos pantallas. Más infancia. Ballesta Kids."
+- Diferencial: No es ropa de moda para posar. Es ropa hecha para aguantar barro, pasto, ketchup, 3 horas en el parque y 20 lavadas.
+- Audiencia base: Papás y mamás entre 25-40 años, principalmente en Colombia/Latinoamérica, que quieren darles a sus hijos una infancia activa.
+- Tono de marca: Real, cercano, sin filtros de perfección. Nunca corporativo. Siempre desde la experiencia de vivir la infancia.
+- REGLA DE ORO: El contenido NUNCA dice "compra ropa". El contenido dice "así se vive la infancia… y Ballesta está ahí".
+
+BRIEF DEL VIDEO A CREAR:
+- Tipo de contenido: ${tipoDesc[S.tipo]}
+- Audiencia objetivo: ${audienciaDesc[S.audiencia]}
+- Pilar temático: ${pilarDesc[S.pilar]}
+- Duración: ${durDesc[S.dur]}
+
+TU TAREA:
+1. Busca en TikTok, Instagram Reels y Google Trends cuáles son los formatos de video, sonidos y tendencias que están siendo más virales RIGHT NOW en el nicho de crianza, maternidad, familia y lifestyle infantil en español.
+2. Con base en esas tendencias reales y actuales, propón 3 ideas concretas de video para Ballesta Kids que cumplan el brief anterior.
+
+Para cada idea entrega:
+- TÍTULO: Nombre corto del video
+- TENDENCIA BASE: En qué formato o tendencia actual se inspira y por qué está funcionando ahora
+- HOOK: La frase o texto exacto de apertura (los primeros 2 segundos)
+- DESARROLLO: Qué pasa en el video, paso a paso (máximo 5 pasos)
+- CIERRE/CTA: Cómo termina el video
+- SONIDO SUGERIDO: Tipo de audio o canción trending que iría bien
+- POR QUÉ VA A FUNCIONAR: Una razón concreta basada en los datos que encontraste
+
+Al final, indica cuál de las 3 ideas tiene más potencial viral AHORA y por qué.`;
+}
+
+function copyPrompt() {
+  const text = document.getElementById('prompttext').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    document.getElementById('copytxt').textContent = '✓ Copiado';
+    document.getElementById('copybtn').classList.add('copied');
+    setTimeout(() => {
+      document.getElementById('copytxt').textContent = 'Copiar';
+      document.getElementById('copybtn').classList.remove('copied');
+    }, 2500);
+  });
+}
+
+function restart() {
+  S.tipo=null; S.audiencia=null; S.pilar=null; S.dur=null;
+  document.querySelectorAll('.ocard,.tag,.pcard,.dbtn').forEach(el => el.classList.remove('sel'));
+  document.querySelectorAll('.bnext').forEach(b => b.disabled=true);
+  document.getElementById('result').style.display='none';
+  document.getElementById('dadvice').textContent='Selecciona una duración para ver la recomendación';
+  go(1);
+}
+</script>
+</body>
+</html>
